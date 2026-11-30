@@ -57,8 +57,12 @@ aggregators such as Jooble often do), do not leave a promising job out:
   Gupy, Indeed, or the public APIs of the applicant systems:
   `https://boards-api.greenhouse.io/v1/boards/<company>/jobs/<id>` (Greenhouse; the same
   two parts as in the `job-boards.greenhouse.io/<company>/jobs/<id>` link) and
-  `https://api.lever.co/v0/postings/<company>/<id>` (Lever). A "not found" from these
-  APIs means the job closed: drop it.
+  `https://api.lever.co/v0/postings/<company>/<id>` (Lever). The company's whole list
+  (`.../boards/<company>/jobs`, `.../postings/<company>?mode=json`) shows whether the job
+  is still listed.
+- A "not found" (404) from the posting page or these APIs, or a job missing from the
+  company's list, means the job closed: drop it and count it as closed. Only a block, a
+  timeout or another error leaves the question open.
 - If nothing opens, score it from what the search result shows, conservatively, put
   `read: snippet only` among its gaps, and keep the original link. Never just list it
   as unread.
