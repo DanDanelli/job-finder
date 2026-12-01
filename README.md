@@ -1,7 +1,7 @@
-# Job search in Claude Cowork
+# Job Finder
 
-A version of Job Finder with no code and no server: four Markdown files in a folder and
-Claude Cowork with its connectors and web tools. Claude searches when you ask (or on a
+A job search in Claude Cowork, with no code and no server: four Markdown files in a folder
+and Claude Cowork with its connectors and web tools. Claude searches when you ask (or on a
 schedule), scores each job against your profile, keeps your decisions and learns your
 taste from them.
 
@@ -22,8 +22,8 @@ Em português, com o passo a passo para quem não é de TI: [LEIA-ME.md](LEIA-ME
 
 ## Setup
 
-1. Download and unzip the folder (or copy `cowork/`) somewhere of your own (your data lives in it, so keep it out of
-   any public repository).
+1. Download and unzip the folder (or clone this repository) somewhere of your own. Your
+   data lives in it, so keep it out of any public repository.
 2. In Claude, add the connectors you want. Indeed has an official connector (in beta)
    that covers every kind of job; Cowork's web search and web fetch cover the rest.
 3. Create a Cowork project on the folder. Cowork should pick up `CLAUDE.md`; if it does
@@ -44,3 +44,7 @@ Em português, com o passo a passo para quem não é de TI: [LEIA-ME.md](LEIA-ME
   have no official connector; Claude reaches their public pages through web search.
 - Each search uses part of your Claude plan's usage, more with more searches and
   sources.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
