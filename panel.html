@@ -1,0 +1,288 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Job Panel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* The job panel of the Cowork job search. Claude publishes this file as an artifact with
+   the "db" capability and keeps its database in step with jobs.md (see CLAUDE.md, Panel).
+   Layout: one phone-first column; sticky tab bar; a card per job, actions at its foot. */
+:root {
+  --bg:#f3f4f7; --surface:#ffffff; --fg:#161a24; --muted:#5b6274; --line:#dde0e8;
+  --accent:#2f4fc4; --accent-soft:#e7ebfa;
+  --good:#1d7a4c; --good-soft:#e2f3ea; --warn:#9a6a00; --warn-soft:#fbf0d6; --bad:#b4332b; --bad-soft:#fbe6e4;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#11141b; --surface:#191d27; --fg:#e7e9ef; --muted:#9aa1b3; --line:#2a3040;
+  --accent:#8ea4ff; --accent-soft:#232c4d;
+  --good:#6fd3a0; --good-soft:#173528; --warn:#e8c065; --warn-soft:#3a2f12; --bad:#f29088; --bad-soft:#3d1d1b; color-scheme:dark } }
+:root[data-theme="dark"] {
+  --bg:#11141b; --surface:#191d27; --fg:#e7e9ef; --muted:#9aa1b3; --line:#2a3040;
+  --accent:#8ea4ff; --accent-soft:#232c4d;
+  --good:#6fd3a0; --good-soft:#173528; --warn:#e8c065; --warn-soft:#3a2f12; --bad:#f29088; --bad-soft:#3d1d1b; color-scheme:dark }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--sans); font-size:15px; line-height:1.45; }
+body::before { content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg); }
+.wrap { max-width:720px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); }
+header.top { padding-top:calc(20px + env(safe-area-inset-top,0px)); padding-bottom:8px; display:grid; gap:4px; }
+h1 { font-size:1.35rem; margin:0; font-weight:700; letter-spacing:-.01em; text-wrap:balance; }
+#sync { color:var(--muted); font-size:.85rem; margin:0; }
+nav.tabs { position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--bg); border-bottom:1px solid var(--line); }
+nav.tabs .wrap { display:flex; gap:4px; overflow-x:auto; padding-block:8px; scrollbar-width:none; }
+.tab { flex:0 0 auto; border:1px solid transparent; background:none; color:var(--muted); font:inherit; font-weight:600; font-size:.9rem; padding:7px 12px; border-radius:999px; cursor:pointer; display:flex; gap:6px; align-items:center; }
+.tab .n { font-family:var(--mono); font-size:.75rem; font-variant-numeric:tabular-nums; }
+.tab[aria-selected="true"] { background:var(--accent-soft); color:var(--accent); }
+.tab:focus-visible, button:focus-visible, a:focus-visible, textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+main { padding-block:14px calc(40px + env(safe-area-inset-bottom,0px)); display:grid; gap:12px; }
+#status { color:var(--muted); font-size:.9rem; }
+.empty { background:var(--surface); border:1px dashed var(--line); border-radius:12px; padding:20px; color:var(--muted); }
+.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:grid; gap:8px; min-width:0; }
+.card.pending { border-color:var(--accent); }
+.head { display:flex; gap:10px; align-items:flex-start; min-width:0; }
+.score { flex:0 0 auto; font-family:var(--mono); font-weight:500; font-size:.95rem; font-variant-numeric:tabular-nums; padding:3px 8px; border-radius:8px; background:var(--accent-soft); color:var(--accent); }
+.score.hi { background:var(--good-soft); color:var(--good); }
+.score.lo { background:var(--warn-soft); color:var(--warn); }
+.title { margin:0; font-size:1.02rem; font-weight:600; line-height:1.3; overflow-wrap:anywhere; }
+.id { font-family:var(--mono); font-size:.75rem; color:var(--muted); font-weight:500; margin-right:6px; }
+.meta { color:var(--muted); font-size:.88rem; overflow-wrap:anywhere; }
+.summary { margin:0; }
+details { font-size:.9rem; }
+summary { cursor:pointer; color:var(--accent); font-weight:600; }
+details dl { margin:8px 0 0; display:grid; gap:6px; }
+details dt { font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+details dd { margin:0; }
+details ul { margin:2px 0 0; padding-left:18px; }
+.badge { justify-self:start; font-size:.8rem; font-weight:600; padding:3px 8px; border-radius:6px; background:var(--accent-soft); color:var(--accent); }
+.badge.bad { background:var(--bad-soft); color:var(--bad); }
+.badge.good { background:var(--good-soft); color:var(--good); }
+.reason { font-size:.88rem; color:var(--muted); margin:0; overflow-wrap:anywhere; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.btn { font:inherit; font-weight:600; font-size:.88rem; border-radius:8px; padding:8px 12px; cursor:pointer; border:1px solid var(--line); background:var(--surface); color:var(--fg); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--surface); }
+.btn.danger { color:var(--bad); }
+.btn[disabled] { opacity:.5; cursor:default; }
+a.open { margin-left:auto; color:var(--accent); font-weight:600; font-size:.88rem; text-decoration:none; }
+.confirm { display:grid; gap:8px; padding-top:8px; border-top:1px solid var(--line); }
+.confirm label { font-size:.85rem; color:var(--muted); }
+.confirm textarea { font:inherit; font-size:.92rem; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; resize:vertical; min-height:60px; width:100%; }
+.err { color:var(--bad); font-size:.85rem; margin:0; }
+@media (prefers-reduced-motion: no-preference) { .card { transition:border-color .2s; } }
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <h1 id="h1"></h1>
+  <p id="sync"></p>
+</header>
+<nav class="tabs" id="nav"><div class="wrap" role="tablist" id="tabs"></div></nav>
+<main class="wrap">
+  <div id="status" role="status"></div>
+  <div id="list" style="display:grid;gap:12px"></div>
+</main>
+
+<script>
+// Texts per language. Claude writes the profile's language to meta/settings.language;
+// until then the browser's language decides. Add a language by copying the "en" block.
+const STRINGS = {
+  en: {
+    locale: "en-GB", title: "Job panel", nav: "Filter jobs", loading: "Loading...",
+    tabs: { new: "New", saved: "Saved", applied: "Applied", done: "Dismissed and closed" },
+    action: { saved: "Save", applied: "I applied", dismissed: "Dismiss", closed: "Process ended" },
+    state: { saved: "Saved", applied: "Applied", dismissed: "Dismissed", closed: "Closed", new: "New" },
+    pending: "waiting for Claude to copy it to jobs.md", on: "on", reason: "Reason: ", undo: "Undo",
+    confirm: "Confirm: ", cancel: "Cancel", open: "Open the job ↗", untitled: "(no title)",
+    details: "Details", strengths: "Strengths", gaps: "Gaps", dealbreakers: "Dealbreakers", origin: "Source",
+    via: "via ", posted: "posted ", seen: "seen ",
+    askDismiss: "Why dismiss it? This is what teaches Claude the most (optional)", askOther: "Any comment? (optional)",
+    lastSearch: "Last search: ", lastSync: "decisions copied to jobs.md: ", subtitle: "Jobs scored at or above your minimum.",
+    empty: { new: "No new jobs. Ask Claude to \"search jobs\" and the best ones show up here.", saved: "No saved jobs.", applied: "No applications here.", done: "Nothing dismissed or closed." },
+    loadingJobs: "Loading the jobs...", noReply: "The panel's database did not answer. Reload the page to try again.",
+    noDb: "The panel's database is not available here. Open the panel in the Claude app or on claude.ai, signed in.",
+    readFail: "Could not read the jobs. Reload the page.", saveFail: "Could not save the decision. Check the connection and try again.",
+    undoFail: "Could not undo. Try again."
+  },
+  pt: {
+    locale: "pt-BR", title: "Painel de vagas", nav: "Filtrar vagas", loading: "Carregando...",
+    tabs: { new: "Novas", saved: "Salvas", applied: "Candidatei", done: "Descartadas e encerradas" },
+    action: { saved: "Salvar", applied: "Me candidatei", dismissed: "Descartar", closed: "Processo encerrado" },
+    state: { saved: "Salva", applied: "Candidatei", dismissed: "Descartada", closed: "Encerrada", new: "Nova" },
+    pending: "aguardando o Claude passar para o jobs.md", on: "em", reason: "Motivo: ", undo: "Desfazer",
+    confirm: "Confirmar: ", cancel: "Cancelar", open: "Abrir vaga ↗", untitled: "(sem título)",
+    details: "Detalhes", strengths: "Pontos fortes", gaps: "O que falta", dealbreakers: "Impedimentos", origin: "Origem",
+    via: "via ", posted: "publicada ", seen: "vista ",
+    askDismiss: "Por que descartar? É o que mais ensina o Claude (opcional)", askOther: "Algum comentário? (opcional)",
+    lastSearch: "Última busca: ", lastSync: "decisões passadas ao jobs.md: ", subtitle: "Vagas com nota a partir do seu mínimo.",
+    empty: { new: "Nenhuma vaga nova. Peça \"buscar vagas\" ao Claude e as melhores aparecem aqui.", saved: "Nenhuma vaga salva.", applied: "Nenhuma candidatura por aqui.", done: "Nada descartado ou encerrado." },
+    loadingJobs: "Carregando as vagas...", noReply: "O banco do painel não respondeu. Recarregue a página para tentar de novo.",
+    noDb: "O banco do painel não está disponível aqui. Abra o painel no app do Claude ou em claude.ai, com a sua conta.",
+    readFail: "Não consegui ler as vagas. Recarregue a página.", saveFail: "Não consegui gravar a decisão. Confira a conexão e tente de novo.",
+    undoFail: "Não consegui desfazer. Tente de novo."
+  }
+};
+const pick = (lang) => STRINGS[String(lang || "").toLowerCase().split(/[-_]/)[0]] || null;
+let S = pick(navigator.language) || STRINGS.en;
+
+const TAB_KEYS = ["new", "saved", "applied", "done"];
+const ACTIONS = { new: ["saved", "applied", "dismissed"], saved: ["applied", "dismissed"], applied: ["closed"], dismissed: [], closed: [] };
+
+let db = null, jobs = new Map(), decisions = new Map(), meta = null;
+let tab = "new", openForm = null, busy = new Set(), errors = new Map(), loaded = { jobs: false, decisions: false }, statusMsg = "";
+try { const t = localStorage.getItem("panel-tab"); if (TAB_KEYS.includes(t)) tab = t; } catch (e) {}
+
+const $ = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
+const list = (v) => Array.isArray(v) ? v.filter(x => typeof x === "string" && x.trim()) : [];
+const str = (v) => typeof v === "string" ? v : (v == null ? "" : String(v));
+const fmtDate = (s) => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? str(s) : d.toLocaleString(S.locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
+const STATUSES = ["new", "saved", "applied", "dismissed", "closed"];
+
+function effective(j) {
+  const d = decisions.get(j.id);
+  if (d && STATUSES.includes(d.status)) return { status: d.status, reason: str(d.reason), pending: true, at: d.at };
+  return { status: STATUSES.includes(j.status) ? j.status : "new", reason: str(j.reason), pending: false, at: j.decided };
+}
+function bucket(s) { return s === "dismissed" || s === "closed" ? "done" : s; }
+
+function renderTabs() {
+  const counts = { new: 0, saved: 0, applied: 0, done: 0 };
+  for (const j of jobs.values()) counts[bucket(effective(j).status)]++;
+  const box = document.getElementById("tabs");
+  box.replaceChildren(...TAB_KEYS.map(k => {
+    const b = $("button", "tab"); b.type = "button"; b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(k === tab));
+    b.append($("span", null, S.tabs[k]), $("span", "n", String(counts[k])));
+    b.onclick = () => { tab = k; openForm = null; try { localStorage.setItem("panel-tab", tab); } catch (e) {} render(); };
+    return b;
+  }));
+}
+
+function card(j) {
+  const e = effective(j);
+  const c = $("article", "card" + (e.pending ? " pending" : ""));
+  const head = $("div", "head");
+  const sc = Number(j.score);
+  head.append($("span", "score" + (sc >= 80 ? " hi" : sc < 70 ? " lo" : ""), isFinite(sc) ? String(sc) : "?"));
+  const h = $("h2", "title"); h.append($("span", "id", j.id), document.createTextNode(str(j.title) || S.untitled));
+  head.append(h); c.append(head);
+  const metaLine = [j.company, j.place, j.contract, j.salary].map(str).filter(Boolean).join(" · ");
+  if (metaLine) c.append($("div", "meta", metaLine));
+  if (j.summary) c.append($("p", "summary", str(j.summary)));
+
+  const st = list(j.strengths), gp = list(j.gaps), dbr = list(j.dealbreakers);
+  if (st.length || gp.length || dbr.length || j.source) {
+    const det = $("details"); det.append($("summary", null, S.details));
+    const dl = $("dl");
+    const add = (name, items) => { if (!items.length) return; dl.append($("dt", null, name)); const dd = $("dd"); const ul = $("ul"); items.forEach(x => ul.append($("li", null, x))); dd.append(ul); dl.append(dd); };
+    add(S.strengths, st); add(S.gaps, gp); add(S.dealbreakers, dbr);
+    const src = [j.source && S.via + str(j.source), j.posted && S.posted + str(j.posted), j.seen && S.seen + str(j.seen)].filter(Boolean).join(" · ");
+    if (src) { dl.append($("dt", null, S.origin)); dl.append($("dd", null, src)); }
+    det.append(dl); c.append(det);
+  }
+
+  if (e.pending) {
+    c.append($("span", "badge", S.state[e.status] + " · " + S.pending));
+  } else if (e.status !== "new") {
+    c.append($("span", "badge" + (e.status === "dismissed" ? " bad" : e.status === "applied" ? " good" : ""), S.state[e.status] + (e.at ? " " + S.on + " " + str(e.at).slice(0, 10) : "")));
+  }
+  if (e.reason) c.append($("p", "reason", S.reason + e.reason));
+
+  const act = $("div", "actions");
+  const isBusy = busy.has(j.id);
+  if (e.pending) {
+    const u = $("button", "btn", S.undo); u.type = "button"; u.disabled = isBusy;
+    u.onclick = () => undo(j.id); act.append(u);
+  } else {
+    for (const a of ACTIONS[e.status]) {
+      const b = $("button", "btn" + (a === "dismissed" ? " danger" : a === "applied" ? " primary" : ""), S.action[a]);
+      b.type = "button"; b.disabled = isBusy;
+      b.onclick = () => { openForm = { id: j.id, action: a, text: "" }; render(); const t = document.getElementById("reason-" + j.id); if (t) t.focus(); };
+      act.append(b);
+    }
+  }
+  if (typeof j.url === "string" && j.url.startsWith("https://")) {
+    const a = $("a", "open", S.open); a.href = j.url; a.target = "_blank"; a.rel = "noopener noreferrer"; act.append(a);
+  }
+  c.append(act);
+
+  if (openForm && openForm.id === j.id && !e.pending) {
+    const f = $("form", "confirm");
+    const lab = $("label", null, openForm.action === "dismissed" ? S.askDismiss : S.askOther);
+    lab.htmlFor = "reason-" + j.id;
+    const ta = $("textarea"); ta.id = "reason-" + j.id; ta.rows = 2; ta.maxLength = 500;
+    ta.value = openForm.text; ta.oninput = () => { openForm.text = ta.value; };
+    const row = $("div", "actions");
+    const ok = $("button", "btn primary", S.confirm + S.action[openForm.action]); ok.type = "submit"; ok.disabled = isBusy;
+    const cancel = $("button", "btn", S.cancel); cancel.type = "button"; cancel.onclick = () => { openForm = null; render(); };
+    row.append(ok, cancel); f.append(lab, ta, row);
+    f.onsubmit = (ev) => { ev.preventDefault(); decide(j.id, openForm.action, ta.value.trim()); };
+    c.append(f);
+  }
+  if (errors.has(j.id)) c.append($("p", "err", errors.get(j.id)));
+  return c;
+}
+
+function render() {
+  document.documentElement.lang = S.locale;
+  document.getElementById("h1").textContent = S.title;
+  document.getElementById("nav").setAttribute("aria-label", S.nav);
+  const focused = document.activeElement && document.activeElement.id;
+  renderTabs();
+  queueMicrotask(() => { if (focused && focused.startsWith("reason-")) { const t = document.getElementById(focused); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } });
+  const sync = document.getElementById("sync"), status = document.getElementById("status"), box = document.getElementById("list");
+  if (meta) {
+    const parts = [meta.lastSearch && S.lastSearch + fmtDate(meta.lastSearch), meta.lastSync && S.lastSync + fmtDate(meta.lastSync)].filter(Boolean);
+    sync.textContent = parts.join(" · ") || S.subtitle;
+  } else sync.textContent = loaded.jobs ? S.subtitle : S.loading;
+  if (statusMsg) { status.textContent = S[statusMsg]; box.replaceChildren(); return; }
+  if (!db || !loaded.jobs || !loaded.decisions) { status.textContent = S.loadingJobs; box.replaceChildren(); return; }
+  const items = [...jobs.values()].filter(j => bucket(effective(j).status) === tab);
+  items.sort((a, b) => tab === "new" || tab === "saved"
+    ? (Number(b.score) || 0) - (Number(a.score) || 0) || (Number(b.n) || 0) - (Number(a.n) || 0)
+    : str(effective(b).at).localeCompare(str(effective(a).at)) || (Number(b.n) || 0) - (Number(a.n) || 0));
+  status.textContent = "";
+  if (!items.length) { box.replaceChildren($("div", "empty", S.empty[tab])); return; }
+  box.replaceChildren(...items.map(card));
+}
+
+async function decide(id, action, reason) {
+  if (busy.has(id)) return;
+  busy.add(id); errors.delete(id); render();
+  try {
+    await db.collection("decisions").doc(id).set({ status: action, reason, at: new Date().toISOString() });
+    openForm = null;
+  } catch (e) { errors.set(id, S.saveFail); }
+  busy.delete(id); render();
+}
+async function undo(id) {
+  if (busy.has(id)) return;
+  busy.add(id); errors.delete(id); render();
+  try { await db.collection("decisions").doc(id).delete(); }
+  catch (e) { errors.set(id, S.undoFail); }
+  busy.delete(id); render();
+}
+
+render();
+const timer = setTimeout(() => { if (!loaded.jobs) { statusMsg = "noReply"; render(); } }, 10000);
+(async () => {
+  db = await claude.use("db");
+  if (!db) { clearTimeout(timer); statusMsg = "noDb"; render(); return; }
+  render();
+  const fail = () => { clearTimeout(timer); statusMsg = "readFail"; render(); };
+  db.collection("jobs").onSnapshot(snap => {
+    clearTimeout(timer); statusMsg = "";
+    jobs = new Map(snap.docs.map(d => { const v = d.data() || {}; return [d.id, { ...v, id: d.id }]; }));
+    loaded.jobs = true; render();
+  }, fail);
+  db.collection("decisions").onSnapshot(snap => {
+    decisions = new Map(snap.docs.map(d => [d.id, d.data() || {}])); loaded.decisions = true; render();
+  }, fail);
+  db.doc("meta/sync").onSnapshot(s => { meta = s.exists ? s.data() : null; render(); }, () => {});
+  db.doc("meta/settings").onSnapshot(s => { const p = s.exists && pick((s.data() || {}).language); if (p) { S = p; render(); } }, () => {});
+})();
+</script>
+</body>
+</html>

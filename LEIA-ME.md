@@ -2,7 +2,7 @@
 
 O Claude procura vagas para você, dá uma nota de 0 a 100 para cada uma de acordo com o
 seu perfil e aprende com o que você decide. Não precisa instalar nada nem saber
-programar: é uma pasta com quatro arquivos de texto e o app do Claude.
+programar: é uma pasta com alguns arquivos e o app do Claude.
 
 ## Do que você precisa
 
@@ -89,6 +89,19 @@ Escreva **revisão semanal** (uma vez por semana, por exemplo às segundas). O C
 Se quiser que isso aconteça sozinho, peça ao Claude no projeto para agendar uma tarefa:
 por exemplo, "buscar vagas todo dia às 8h" e "revisão semanal toda segunda às 9h".
 
+### 7. Painel no celular (opcional)
+
+Escreva **criar meu painel**. O Claude cria uma página só sua, com as vagas em abas
+(Novas, Salvas, Candidatei, Descartadas e encerradas), e manda o link. Abra o link no
+celular ou no computador, entrando com a sua conta do Claude, e guarde nos favoritos.
+
+Na página você salva, descarta ou marca que se candidatou com um toque, e pode escrever
+o motivo. O Claude passa essas decisões para a pasta na próxima vez que você pedir
+qualquer coisa a ele (ou na próxima tarefa agendada). Até lá, a vaga mostra
+"aguardando o Claude" e dá para desfazer.
+
+A página é privada: só você abre, a não ser que compartilhe o link.
+
 ## O que esperar
 
 - **Ele não se candidata por você.** O Claude só procura e avalia; quem se candidata,
@@ -118,3 +131,4 @@ Você não precisa abrir nenhum deles; o Claude cuida de tudo. Mas, se tiver cur
 - `profile.md`: o seu perfil. Vem com um exemplo, que o Claude troca pelo seu.
 - `jobs.md`: as vagas avaliadas e o que você decidiu.
 - `rules.md`: o que o Claude aprendeu com as suas decisões.
+- `panel.html`: a página do painel (passo 7), que o Claude publica para você.

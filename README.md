@@ -16,6 +16,9 @@ Em português, com o passo a passo para quem não é de TI: [LEIA-ME.md](LEIA-ME
 - `profile.md`: you. A filled-in example; Claude rewrites it from your CV.
 - `jobs.md`: the jobs Claude scored and what you decided.
 - `rules.md`: what Claude learned from your decisions, once you approve it.
+- `panel.html`: an optional web page to see and decide on the jobs from your phone.
+  Claude publishes it as a private artifact when you say "create my panel" and keeps
+  its database in step with `jobs.md`.
 
 ## Setup
 
@@ -28,7 +31,9 @@ Em português, com o passo a passo para quem não é de TI: [LEIA-ME.md](LEIA-ME
 4. Say "create my profile" and attach your CV. Review what Claude writes.
 5. Say "search jobs". Tell Claude what you think of the results ("save J3, dismiss J5,
    it's an agency"); the reasons are what it learns from.
-6. Optionally schedule "search jobs" in Cowork (every morning, say) and "weekly review"
+6. Optionally say "create my panel" and open the link on your phone: decide there,
+   and Claude copies the decisions to `jobs.md` at the start of its next task.
+7. Optionally schedule "search jobs" in Cowork (every morning, say) and "weekly review"
    on Mondays. The weekly review also keeps `jobs.md` small.
 
 ## What to expect
