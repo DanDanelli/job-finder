@@ -20,6 +20,29 @@ Em português, com o passo a passo para quem não é de TI: [LEIA-ME.md](LEIA-ME
   Claude publishes it as a private artifact when you say "create my panel" and keeps
   its database in step with `jobs.md`.
 
+### `profile.md` in detail
+
+Claude writes it with you from your CV, and you can edit it by hand: keep the headings
+and field names in English (Claude looks for them), write the values in any language.
+
+- **Top lines:** `Language` (the language Claude talks to you in), `Minimum score to
+  show` (lower it to see more jobs), `Maximum job age`, and `Panel` (Claude adds it).
+- **About me:** a short summary, the roles you are after (as job ads name them),
+  seniority, languages and industries.
+- **Skills:** most important first, each with a weight from 1 to 5; heavier skills
+  count more in the score.
+- **Hard filters:** what drops a job before scoring: where you accept onsite or hybrid
+  work, who remote jobs must be open to, work modes, contract types, minimum salary per
+  contract type (a job with no salary stays), blocked companies, blocked title words.
+- **Preferences:** what weighs on the score. Anything you say you do not want becomes a
+  dealbreaker, which caps the score at 40.
+- **Searches:** one per line, the term, then `·` and the places. Start with 3 to 5;
+  each one costs plan usage.
+
+`jobs.md` and `rules.md` are kept by Claude; their formats are in `CLAUDE.md`. Decide
+through Claude or the panel rather than editing `jobs.md`, so dates and reasons stay
+in the right format. You can write a rule of your own under `## Approved` in `rules.md`.
+
 ## Setup
 
 1. Download and unzip the folder (or clone this repository) somewhere of your own. Your
